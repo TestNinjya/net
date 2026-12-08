@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>立体展開図・箱解体シミュレーター</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Inter", sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: #f1f5f9;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .app-header {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .app-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+  }
+  .app-sub {
+    font-size: 12px;
+    color: #475569;
+  }
+  .bar {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    background: #ffffff;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+  input[type="text"] {
+    flex: 1;
+    min-width: 190px;
+    padding: 8px 11px;
+    font-size: 14px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  button, select, .file-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  button:hover, select:hover, .file-btn:hover {
+    background: #f8fafc;
+    border-color: #64748b;
+  }
+  button.primary {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+  }
+  button.primary:hover {
+    background: #1d4ed8;
+  }
+  button.accent {
+    background: #0f766e;
+    color: #ffffff;
+    border-color: #0f766e;
+  }
+  button.accent:hover {
+    background: #115e59;
+  }
+  .unfold-bar {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+    background: #eff6ff;
+    padding: 12px 14px;
+    border: 2px solid #93c5fd;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .unfold-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .unfold-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .unfold-btn-group button {
+    padding: 9px 14px;
+    font-size: 14px;
+    border-radius: 9px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .unfold-bar input[type="range"] {
+    flex: 1;
+    min-width: 180px;
+    height: 28px;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  .view-bar {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    background: #ffffff;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .view-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .view-group button {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+  .view-group button.active-view {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #1e293b;
+  }
+  .sub-bar {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 10px;
+    background: #ffffff;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .sub-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .sub-bar input[type="number"] {
+    width: 58px;
+    padding: 4px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .draw-bar {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    background: #ffffff;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .draw-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .draw-group button.active-draw {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+  }
+  .draw-group button.active-eraser {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+  }
+  .main-grid {
+    width: 100%;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 780px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .side-panel {
+    background: #ffffff;
+    border: 2px solid #94a3b8;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .solid-illust-box {
+    width: 100%;
+    height: 165px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    overflow: hidden;
+  }
+  #solidIllustCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .photo-box {
+    width: 100%;
+    min-height: 145px;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  #uploadedPhoto {
+    max-width: 100%;
+    max-height: 185px;
+    border-radius: 6px;
+    object-fit: contain;
+    display: none;
+  }
+  .photo-empty {
+    font-size: 12px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .photo-caption {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #334155;
+    font-weight: 700;
+    text-align: center;
+    word-break: break-all;
+  }
+  .info-card {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .quick-grid button {
+    padding: 6px 6px;
+    font-size: 11px;
+    justify-content: center;
+  }
+  .quick-grid button.active-kind {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .canvas-panel {
+    background: #ffffff;
+    border: 2px solid #94a3b8;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .canvas-top-hint {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 620px;
+    touch-action: none;
+    user-select: none;
+  }
+  #mainCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: ns-resize;
+  }
+  #mainCanvas.orbit-mode {
+    cursor: grab;
+  }
+  #mainCanvas.dragging {
+    cursor: grabbing;
+  }
+  .message-toast {
+    width: 100%;
+    max-width: 960px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #7dd3fc;
+    display: none;
+  }
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+    }
+    .bar, .unfold-bar, .sub-bar, .quick-grid, .canvas-top-hint, .message-toast {
+      display: none !important;
+    }
+    .main-grid {
+      max-width: 100%;
+      grid-template-columns: 240px 1fr;
+    }
+    .side-panel, .canvas-panel {
+      border: 1px solid #64748b;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1 class="app-title">立体展開図・箱解体シミュレーター</h1>
+  <div class="app-sub">名称入力・イラスト/写真確認・各面クリック＆ドラッグで箱を解体</div>
+</div>
+
+<!-- 名称・立体選択・画像読込・保存/印刷バー -->
+<div class="bar">
+  <input
+    type="text"
+    id="nameInput"
+    placeholder="立体の名称を入力（例：立方体、直方体、三角柱、五角柱、六角柱、円柱、三角すい、四角すい、円すい）"
+    onkeydown="if (event.key === 'Enter') applyFromName()"
+  />
+  <button class="primary" onclick="applyFromName()">展開図を作る</button>
+
+  <select id="shapeSelect" onchange="selectShape(this.value)">
+    <option value="cube">立方体</option>
+    <option value="cuboid">直方体</option>
+    <option value="triangular_prism">三角柱</option>
+    <option value="pentagonal_prism">五角柱</option>
+    <option value="hexagonal_prism">六角柱</option>
+    <option value="cylinder">円柱</option>
+    <option value="tetrahedron">三角すい（正四面体）</option>
+    <option value="square_pyramid">四角すい</option>
+    <option value="cone">円すい</option>
+  </select>
+
+  <label class="file-btn">
+    写真・イラスト読込
+    <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+  </label>
+
+  <button onclick="saveCanvasPng()">保存</button>
+  <button onclick="printApp()">印刷</button>
+</div>
+
+<!-- 解体・組み立て操作バー -->
+<div class="unfold-bar">
+  <div class="unfold-top-row">
+    <div class="unfold-btn-group">
+      <span style="color:#1e3a8a; font-size:15px;">箱の解体操作：</span>
+      <button class="accent" onclick="animateUnfoldTo(1)">一気にひらく（100%）</button>
+      <button class="primary" onclick="animateUnfoldTo(0)">一気にたたむ（0%）</button>
+      <button onclick="stepUnfold(-0.1)">−10% コマ送り</button>
+      <button onclick="stepUnfold(0.1)">＋10% コマ送り</button>
+    </div>
+    <span id="unfoldPctText" style="font-size:15px; color:#1d4ed8; background:#dbeafe; padding:5px 12px; border-radius:999px;">0%（立体・箱）</span>
+  </div>
+  <div class="slider-row">
+    <span style="font-size:12px; color:#475569;">箱</span>
+    <input type="range" id="unfoldSlider" min="0" max="100" value="0" oninput="onMasterSlider(this.value)" />
+    <span style="font-size:12px; color:#475569;">展開図</span>
+  </div>
+</div>
+
+<!-- 視点・操作モードバー -->
+<div class="view-bar">
+  <div class="view-group">
+    <span style="font-weight:800; color:#334155;">見る角度：</span>
+    <button id="btnViewIso" class="active-view" onclick="setViewPreset('iso')">ななめ上から</button>
+    <button id="btnViewTop" onclick="setViewPreset('top')">真上から（展開図）</button>
+    <button id="btnViewSide" onclick="setViewPreset('side')">横から</button>
+  </div>
+  <div class="view-group">
+    <span style="font-weight:800; color:#334155;">ドラッグ操作：</span>
+    <button id="btnDragUnfold" class="active-view" onclick="setPointerActionMode('unfold')">上下ドラッグで開閉</button>
+    <button id="btnDragOrbit" onclick="setPointerActionMode('orbit')">ドラッグで角度回転</button>
+    <button onclick="resetAllFaces()">個別開閉リセット</button>
+  </div>
+</div>
+
+<!-- ペン・消しゴムお絵かきバー -->
+<div class="draw-bar">
+  <div class="draw-group">
+    <span style="font-weight:800; color:#334155;">書き込みツール：</span>
+    <button id="btnToolNone" class="active-draw" onclick="setDrawTool('none')">立体操作モード</button>
+    <button id="btnToolPen" onclick="setDrawTool('pen')">✏️ ペン</button>
+    <button id="btnToolEraser" onclick="setDrawTool('eraser')">🧹 消しゴム</button>
+    <button onclick="clearDrawings()">全消去</button>
+  </div>
+  <div class="draw-group">
+    <label style="font-weight:700; color:#334155;">色：
+      <input type="color" id="penColor" value="#e11d48" onchange="updatePenSettings()" />
+    </label>
+    <label style="font-weight:700; color:#334155;">太さ：
+      <select id="penSize" onchange="updatePenSettings()">
+        <option value="2">細</option>
+        <option value="4" selected>中</option>
+        <option value="8">太</option>
+        <option value="16">特太</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<!-- 寸法・表示オプションバー -->
+<div class="sub-bar">
+  <label>幅・1辺(マス): <input type="number" id="dimA" value="5" min="2" max="8" onchange="renderAll()" /></label>
+  <label>奥行(マス): <input type="number" id="dimB" value="4" min="2" max="8" onchange="renderAll()" /></label>
+  <label>高さ(マス): <input type="number" id="dimC" value="5" min="2" max="8" onchange="renderAll()" /></label>
+  <label><input type="checkbox" id="showLabels" checked onchange="renderAll()" /> 面の名前・折り線を表示</label>
+  <label><input type="checkbox" id="showFoldGuides" checked onchange="renderAll()" /> ヒンジ（折り目）を表示</label>
+</div>
+
+<div class="main-grid">
+  <!-- 左パネル：立体イラスト・読込写真・立体情報 -->
+  <div class="side-panel">
+    <div class="panel-title">
+      <span>立体の見取り図イラスト</span>
+      <span id="currentShapeTag" style="color:#2563eb;">立方体</span>
+    </div>
+    <div class="solid-illust-box">
+      <canvas id="solidIllustCanvas"></canvas>
+    </div>
+
+    <div class="panel-title">
+      <span>読み込んだ写真・イラスト</span>
+      <button type="button" style="padding:2px 7px; font-size:11px;" onclick="clearUploadedPhoto()">クリア</button>
+    </div>
+    <div class="photo-box" id="photoBox">
+      <div class="photo-empty" id="photoEmpty">
+        写真やイラストを読み込むと<br>ここにそのまま表示されます。<br>下のボタンから立体も選べます。
+      </div>
+      <img id="uploadedPhoto" alt="読み込んだ写真やイラスト" />
+      <div class="photo-caption" id="photoCaption"></div>
+    </div>
+
+    <div class="info-card" id="infoCard">
+      <strong>特徴：</strong>6つの同じ大きさの正方形でできた立体です。
+    </div>
+
+    <div class="panel-title"><span>立体をすぐ選ぶ</span></div>
+    <div class="quick-grid" id="quickGrid">
+      <button data-kind="cube" onclick="selectShape('cube')">立方体</button>
+      <button data-kind="cuboid" onclick="selectShape('cuboid')">直方体</button>
+      <button data-kind="triangular_prism" onclick="selectShape('triangular_prism')">三角柱</button>
+      <button data-kind="pentagonal_prism" onclick="selectShape('pentagonal_prism')">五角柱</button>
+      <button data-kind="hexagonal_prism" onclick="selectShape('hexagonal_prism')">六角柱</button>
+      <button data-kind="cylinder" onclick="selectShape('cylinder')">円柱</button>
+      <button data-kind="tetrahedron" onclick="selectShape('tetrahedron')">三角すい</button>
+      <button data-kind="square_pyramid" onclick="selectShape('square_pyramid')">四角すい</button>
+      <button data-kind="cone" onclick="selectShape('cone')">円すい</button>
+    </div>
+  </div>
+
+  <!-- 右パネル：対話型 解体・展開図キャンバス -->
+  <div class="canvas-panel">
+    <div class="canvas-top-hint">
+      <span id="selectedFaceInfo">操作ヒント：画面を上下にドラッグでスムーズ開閉／面をタップでその面だけ開閉</span>
+      <span style="color:#2563eb;">● 赤破線＝折り目　● 右ドラッグ／2本指＝視点回転</span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="message-toast" id="messageToast"></div>
+
+<script>
+const mainCanvas = document.getElementById("mainCanvas");
+const mctx = mainCanvas.getContext("2d");
+
+const illustCanvas = document.getElementById("solidIllustCanvas");
+const ictx = illustCanvas.getContext("2d");
+
+const GRID = 32;
+
+const SHAPE_INFO = {
+  cube: {
+    name: "立方体",
+    desc: "6つの同じ大きさの正方形が辺でつながった立体。折り目にそってなめらかに開きます。",
+    a: 5, b: 5, c: 5
+  },
+  cuboid: {
+    name: "直方体",
+    desc: "長方形（または正方形）6枚がつながった箱型の立体。共有する辺を中心に開閉します。",
+    a: 6, b: 4, c: 5
+  },
+  triangular_prism: {
+    name: "三角柱",
+    desc: "長方形3枚の側面と三角形2枚の底面がつながった立体。辺を軸に展開します。",
+    a: 5, b: 4, c: 6
+  },
+  pentagonal_prism: {
+    name: "五角柱",
+    desc: "長方形5枚の側面と正五角形2枚の底面がつながった立体です。",
+    a: 4, b: 4, c: 5
+  },
+  hexagonal_prism: {
+    name: "六角柱",
+    desc: "長方形6枚の側面と正六角形2枚の底面がつながった立体です。",
+    a: 4, b: 4, c: 5
+  },
+  cylinder: {
+    name: "円柱",
+    desc: "側面（展開すると長方形）と上下の円が接しながらなめらかに展開します。",
+    a: 4, b: 4, c: 5
+  },
+  tetrahedron: {
+    name: "三角すい（正四面体）",
+    desc: "正三角形4枚が辺でつながった立体。底面の各辺を中心に側面が開きます。",
+    a: 5, b: 5, c: 5
+  },
+  square_pyramid: {
+    name: "四角すい",
+    desc: "四角形の底面と4つの三角形側面が辺でつながり、外へなめらかに倒れて開きます。",
+    a: 5, b: 5, c: 5
+  },
+  cone: {
+    name: "円すい",
+    desc: "側面のおうぎ形と底面の円がつながり、なめらかに展開図へ広がります。",
+    a: 4, b: 4, c: 6
+  }
+};
+
+let currentKind = "cube";
+let masterUnfold = 0;
+let animRafId = null;
+
+let viewYaw = -0.58;
+let viewPitch = 0.62;
+let viewPreset = "iso";
+let pointerActionMode = "unfold";
+let drawTool = "none";
+let penColor = "#e11d48";
+let penSize = 4;
+let drawings = [];
+let currentStroke = null;
+
+let faceOverrides = {};
+let selectedFaceId = null;
+
+let dragState = null;
+let activeTouches = new Map();
+let pinchLastCenter = null;
+
+let renderedFaceHitboxes = [];
+
+let mainW = 720;
+let mainH = 620;
+let illustW = 240;
+let illustH = 165;
+
+function showMessage(text) {
+  const el = document.getElementById("messageToast");
+  el.textContent = text;
+  el.style.display = "block";
+}
+
+function hideMessage() {
+  const el = document.getElementById("messageToast");
+  el.style.display = "none";
+}
+
+function resizeCanvases() {
+  try {
+    const wrapRect = mainCanvas.parentElement.getBoundingClientRect();
+    mainW = Math.max(300, Math.floor(wrapRect.width));
+    mainH = Math.max(480, Math.floor(wrapRect.height));
+    const dpr = window.devicePixelRatio || 1;
+
+    mainCanvas.width = Math.floor(mainW * dpr);
+    mainCanvas.height = Math.floor(mainH * dpr);
+    mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const illRect = illustCanvas.parentElement.getBoundingClientRect();
+    illustW = Math.max(140, Math.floor(illRect.width));
+    illustH = Math.max(110, Math.floor(illRect.height));
+    illustCanvas.width = Math.floor(illustW * dpr);
+    illustCanvas.height = Math.floor(illustH * dpr);
+    ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    renderAll();
+  } catch (err) {
+    showMessage("画面サイズの調整中にエラーが発生しました: " + err.message);
+  }
+}
+
+window.addEventListener("resize", resizeCanvases);
+
+function detectKindFromName(rawText) {
+  const s = (rawText || "").toLowerCase().replace(/\s+/g, "");
+  if (!s) return null;
+  if (s.includes("立方") || s.includes("cube") || s.includes("さいころ") || s.includes("サイコロ")) return "cube";
+  if (s.includes("直方") || s.includes("cuboid") || s.includes("箱") || s.includes("はこ")) return "cuboid";
+  if (s.includes("三角柱") || s.includes("triangular")) return "triangular_prism";
+  if (s.includes("五角柱") || s.includes("pentagonal")) return "pentagonal_prism";
+  if (s.includes("六角柱") || s.includes("hexagonal")) return "hexagonal_prism";
+  if (s.includes("円柱") || s.includes("cylinder") || s.includes("缶") || s.includes("かん")) return "cylinder";
+  if (s.includes("三角すい") || s.includes("三角錐") || s.includes("四面体") || s.includes("tetrahedron")) return "tetrahedron";
+  if (s.includes("四角すい") || s.includes("四角錐") || s.includes("ピラミッド") || s.includes("pyramid")) return "square_pyramid";
+  if (s.includes("円すい") || s.includes("円錐") || s.includes("cone")) return "cone";
+  return null;
+}
+
+function estimateKindFromPhoto(imgEl) {
+  try {
+    const off = document.createElement("canvas");
+    off.width = 96;
+    off.height = 96;
+    const octx = off.getContext("2d");
+    octx.drawImage(imgEl, 0, 0, 96, 96);
+    const data = octx.getImageData(0, 0, 96, 96).data;
+
+    let minX = 96, maxX = -1, minY = 96, maxY = -1;
+    let count = 0;
+    let topMaxW = 0, botMaxW = 0;
+
+    for (let y = 0; y < 96; y++) {
+      let rowMin = 96, rowMax = -1;
+      for (let x = 0; x < 96; x++) {
+        const idx = (y * 96 + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+        if (a > 35 && !(r > 240 && g > 240 && b > 240)) {
+          count++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          if (x < rowMin) rowMin = x;
+          if (x > rowMax) rowMax = x;
+        }
+      }
+      if (rowMax >= rowMin) {
+        const rw = rowMax - rowMin + 1;
+        if (y < 32 && rw > topMaxW) topMaxW = rw;
+        if (y > 64 && rw > botMaxW) botMaxW = rw;
+      }
+    }
+
+    if (count < 25 || maxX <= minX || maxY <= minY) return "cuboid";
+    const bw = maxX - minX + 1;
+    const bh = maxY - minY + 1;
+    const aspect = bw / bh;
+    const fill = count / (bw * bh);
+
+    if (topMaxW > 0 && botMaxW > 0 && topMaxW < botMaxW * 0.45) {
+      return fill > 0.56 ? "cone" : "square_pyramid";
+    }
+    if (aspect < 0.72) return fill > 0.58 ? "cylinder" : "cuboid";
+    if (aspect > 1.35) return fill < 0.45 ? "triangular_prism" : "cuboid";
+    if (fill > 0.68) return "cylinder";
+    return "cube";
+  } catch (e) {
+    return "cuboid";
+  }
+}
+
+function selectShape(kind, keepDimensions = false) {
+  if (!SHAPE_INFO[kind]) return;
+  currentKind = kind;
+  faceOverrides = {};
+  selectedFaceId = null;
+  updateSelectedFaceLabel();
+
+  document.getElementById("shapeSelect").value = kind;
+  const info = SHAPE_INFO[kind];
+  document.getElementById("currentShapeTag").textContent = info.name;
+  document.getElementById("infoCard").innerHTML =
+    `<strong>${info.name}：</strong>${info.desc}`;
+
+  if (!keepDimensions) {
+    document.getElementById("dimA").value = info.a;
+    document.getElementById("dimB").value = info.b;
+    document.getElementById("dimC").value = info.c;
+  }
+
+  document.querySelectorAll("#quickGrid button").forEach(btn => {
+    btn.classList.toggle("active-kind", btn.dataset.kind === kind);
+  });
+
+  hideMessage();
+  renderAll();
+}
+
+function applyFromName() {
+  const raw = document.getElementById("nameInput").value.trim();
+  const detected = detectKindFromName(raw);
+  if (detected) {
+    selectShape(detected, false);
+    showMessage(`「${SHAPE_INFO[detected].name}」の解体・展開図を表示しました。面をクリックやドラッグで開いてみましょう。`);
+  } else if (raw) {
+    selectShape("cuboid", false);
+    showMessage(`「${raw}」に近い基本の箱（直方体）を表示しました。下のボタンから立体も選べます。`);
+  } else {
+    showMessage("立体の名称を入力するか、右の選択リスト・ボタンから立体を選んでください。");
+  }
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const imgEl = document.getElementById("uploadedPhoto");
+  const emptyEl = document.getElementById("photoEmpty");
+  const captionEl = document.getElementById("photoCaption");
+
+  const objectUrl = URL.createObjectURL(file);
+  imgEl.onload = function () {
+    emptyEl.style.display = "none";
+    imgEl.style.display = "block";
+    captionEl.textContent = file.name;
+
+    const inputName = document.getElementById("nameInput").value.trim();
+    const fileBase = file.name.replace(/\.[^.]+$/, "");
+    const fromText = detectKindFromName(inputName || fileBase);
+    if (fromText) {
+      selectShape(fromText, false);
+      showMessage(`画像「${file.name}」を表示し、名称から「${SHAPE_INFO[fromText].name}」を展開図にしました。`);
+    } else {
+      const guessed = estimateKindFromPhoto(imgEl);
+      selectShape(guessed, false);
+      showMessage(`画像「${file.name}」を表示し、形から「${SHAPE_INFO[guessed].name}」を推定しました。別の立体ならボタンを押して変更できます。`);
+    }
+  };
+  imgEl.onerror = function () {
+    showMessage("画像を読み込めませんでした。別の画像ファイルをお試しください。");
+  };
+  imgEl.src = objectUrl;
+}
+
+function clearUploadedPhoto() {
+  const imgEl = document.getElementById("uploadedPhoto");
+  const emptyEl = document.getElementById("photoEmpty");
+  const captionEl = document.getElementById("photoCaption");
+  const inputEl = document.getElementById("photoInput");
+  imgEl.src = "";
+  imgEl.style.display = "none";
+  emptyEl.style.display = "block";
+  captionEl.textContent = "";
+  inputEl.value = "";
+}
+
+function stopUnfoldAnimation() {
+  if (animRafId !== null) {
+    cancelAnimationFrame(animRafId);
+    animRafId = null;
+  }
+}
+
+function easeInOutCubic(x) {
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function syncMasterSliderUI() {
+  const pct = Math.round(masterUnfold * 100);
+  document.getElementById("unfoldSlider").value = pct;
+  const label = pct === 0 ? "（立体・箱）" : pct === 100 ? "（展開図）" : "（解体中）";
+  document.getElementById("unfoldPctText").textContent = `${pct}%${label}`;
+}
+
+function onMasterSlider(val) {
+  stopUnfoldAnimation();
+  masterUnfold = Number(val) / 100;
+  faceOverrides = {};
+  syncMasterSliderUI();
+  renderAll();
+}
+
+function stepUnfold(delta) {
+  const target = Math.max(0, Math.min(1, Math.round((masterUnfold + delta) * 10) / 10));
+  animateUnfoldTo(target);
+}
+
+function animateUnfoldTo(target) {
+  stopUnfoldAnimation();
+  faceOverrides = {};
+  const startVal = masterUnfold;
+  const diff = target - startVal;
+  if (Math.abs(diff) < 0.001) {
+    masterUnfold = target;
+    syncMasterSliderUI();
+    renderAll();
+    return;
+  }
+  const duration = Math.max(260, Math.abs(diff) * 650);
+  const startTime = performance.now();
+
+  function tick(now) {
+    const elapsed = now - startTime;
+    const rawT = Math.min(1, elapsed / duration);
+    const eased = easeInOutCubic(rawT);
+    masterUnfold = startVal + diff * eased;
+    syncMasterSliderUI();
+    renderAll();
+    if (rawT < 1) {
+      animRafId = requestAnimationFrame(tick);
+    } else {
+      masterUnfold = target;
+      animRafId = null;
+      syncMasterSliderUI();
+      renderAll();
+    }
+  }
+  animRafId = requestAnimationFrame(tick);
+}
+
+function getFaceOpen(faceId) {
+  if (typeof faceOverrides[faceId] === "number") {
+    return faceOverrides[faceId];
+  }
+  return masterUnfold;
+}
+
+function setFaceOpen(faceId, val) {
+  faceOverrides[faceId] = Math.max(0, Math.min(1, val));
+}
+
+function toggleSelectedFace() {
+  if (!selectedFaceId) {
+    showMessage("先にキャンバス上の面をタップ（クリック）して選んでください。");
+    return;
+  }
+  const target = getFaceOpen(selectedFaceId) >= 0.5 ? 0 : 1;
+  animateSingleFaceTo(selectedFaceId, target);
+}
+
+function animateSingleFaceTo(faceId, target) {
+  stopUnfoldAnimation();
+  const startVal = getFaceOpen(faceId);
+  const diff = target - startVal;
+  if (Math.abs(diff) < 0.001) {
+    setFaceOpen(faceId, target);
+    renderAll();
+    return;
+  }
+  const duration = 340;
+  const startTime = performance.now();
+
+  function tick(now) {
+    const rawT = Math.min(1, (now - startTime) / duration);
+    const eased = easeInOutCubic(rawT);
+    setFaceOpen(faceId, startVal + diff * eased);
+    renderAll();
+    if (rawT < 1) {
+      animRafId = requestAnimationFrame(tick);
+    } else {
+      setFaceOpen(faceId, target);
+      animRafId = null;
+      renderAll();
+    }
+  }
+  animRafId = requestAnimationFrame(tick);
+}
+
+function resetAllFaces() {
+  stopUnfoldAnimation();
+  faceOverrides = {};
+  selectedFaceId = null;
+  renderAll();
+}
+
+function setViewPreset(preset) {
+  viewPreset = preset;
+  document.getElementById("btnViewIso").classList.toggle("active-view", preset === "iso");
+  document.getElementById("btnViewTop").classList.toggle("active-view", preset === "top");
+  document.getElementById("btnViewSide").classList.toggle("active-view", preset === "side");
+
+  if (preset === "iso") {
+    viewYaw = -0.58;
+    viewPitch = 0.62;
+  } else if (preset === "top") {
+    viewYaw = 0;
+    viewPitch = 0.04;
+  } else if (preset === "side") {
+    viewYaw = -0.35;
+    viewPitch = 1.25;
+  }
+  renderAll();
+}
+
+function setPointerActionMode(mode) {
+  pointerActionMode = mode;
+  document.getElementById("btnDragUnfold").classList.toggle("active-view", mode === "unfold");
+  document.getElementById("btnDragOrbit").classList.toggle("active-view", mode === "orbit");
+  mainCanvas.classList.toggle("orbit-mode", drawTool === "none" && mode === "orbit");
+}
+
+function setDrawTool(tool) {
+  drawTool = tool;
+  document.getElementById("btnToolNone").classList.toggle("active-draw", tool === "none");
+  document.getElementById("btnToolPen").classList.toggle("active-draw", tool === "pen");
+  document.getElementById("btnToolEraser").classList.toggle("active-eraser", tool === "eraser");
+  if (tool === "none") {
+    mainCanvas.style.cursor = pointerActionMode === "orbit" ? "grab" : "ns-resize";
+  } else if (tool === "pen") {
+    mainCanvas.style.cursor = "crosshair";
+  } else if (tool === "eraser") {
+    mainCanvas.style.cursor = "cell";
+  }
+  updateSelectedFaceLabel();
+}
+
+function updatePenSettings() {
+  penColor = document.getElementById("penColor").value || "#e11d48";
+  penSize = Number(document.getElementById("penSize").value) || 4;
+}
+
+function clearDrawings() {
+  drawings = [];
+  currentStroke = null;
+  renderAll();
+}
+
+function distToSegment(p, a, b) {
+  const vx = b.x - a.x;
+  const vy = b.y - a.y;
+  const wx = p.x - a.x;
+  const wy = p.y - a.y;
+  const lenSq = vx * vx + vy * vy;
+  if (lenSq === 0) return Math.hypot(p.x - a.x, p.y - a.y);
+  const t = Math.max(0, Math.min(1, (wx * vx + wy * vy) / lenSq));
+  const projX = a.x + t * vx;
+  const projY = a.y + t * vy;
+  return Math.hypot(p.x - projX, p.y - projY);
+}
+
+function erasePenAtPoint(pt) {
+  const radius = Math.max(8, penSize * 1.4 + 6);
+  const nextDrawings = [];
+
+  drawings.forEach(st => {
+    if (st.tool !== "pen" || !st.points || st.points.length === 0) {
+      nextDrawings.push(st);
+      return;
+    }
+
+    if (st.points.length === 1) {
+      const d = Math.hypot(pt.x - st.points[0].x, pt.y - st.points[0].y);
+      if (d > radius) nextDrawings.push(st);
+      return;
+    }
+
+    let currentSegment = [];
+    for (let i = 0; i < st.points.length; i++) {
+      const p = st.points[i];
+      const hitPt = Math.hypot(pt.x - p.x, pt.y - p.y) <= radius;
+      let hitSeg = false;
+      if (i > 0) {
+        hitSeg = distToSegment(pt, st.points[i - 1], p) <= radius;
+      }
+
+      if (hitPt || hitSeg) {
+        if (currentSegment.length > 0) {
+          nextDrawings.push({
+            tool: st.tool,
+            color: st.color,
+            size: st.size,
+            points: currentSegment
+          });
+          currentSegment = [];
+        }
+      } else {
+        currentSegment.push(p);
+      }
+    }
+
+    if (currentSegment.length > 0) {
+      nextDrawings.push({
+        tool: st.tool,
+        color: st.color,
+        size: st.size,
+        points: currentSegment
+      });
+    }
+  });
+
+  drawings = nextDrawings;
+}
+
+function updateSelectedFaceLabel() {
+  const el = document.getElementById("selectedFaceInfo");
+  if (drawTool === "pen") {
+    el.textContent = "ペンモード：キャンバス上をドラッグして自由に線を引けます（立体操作に戻すには「立体操作モード」を選択）";
+    return;
+  }
+  if (drawTool === "eraser") {
+    el.textContent = "消しゴムモード：描いた線の上をなぞると消せます";
+    return;
+  }
+  if (!selectedFaceId) {
+    el.textContent = "操作ヒント：図の上をドラッグで展開・開閉（下/右ドラッグでひらく・上/左ドラッグでたたむ）";
+    return;
+  }
+  const pct = Math.round(getFaceOpen(selectedFaceId) * 100);
+  el.textContent = `選択中の面：${selectedFaceId}（開き具合：${pct}%）※もう一度タップで反転`;
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function lerpPt(p1, p2, t) {
+  return {
+    x: lerp(p1.x, p2.x, t),
+    y: lerp(p1.y, p2.y, t),
+    z: lerp(p1.z || 0, p2.z || 0, t)
+  };
+}
+
+function normalizeVec3(x, y, z) {
+  const len = Math.hypot(x, y, z) || 1;
+  return { x: x / len, y: y / len, z: z / len };
+}
+
+function rotatePointAroundAxis3D(pt, origin, axis, angle) {
+  const u = normalizeVec3(axis.x, axis.y, axis.z);
+  const px = pt.x - origin.x;
+  const py = pt.y - origin.y;
+  const pz = (pt.z || 0) - (origin.z || 0);
+
+  const cosA = Math.cos(angle);
+  const sinA = Math.sin(angle);
+  const dot = u.x * px + u.y * py + u.z * pz;
+
+  const rx = px * cosA + (u.y * pz - u.z * py) * sinA + u.x * dot * (1 - cosA);
+  const ry = py * cosA + (u.z * px - u.x * pz) * sinA + u.y * dot * (1 - cosA);
+  const rz = pz * cosA + (u.x * py - u.y * px) * sinA + u.z * dot * (1 - cosA);
+
+  return {
+    x: origin.x + rx,
+    y: origin.y + ry,
+    z: (origin.z || 0) + rz
+  };
+}
+
+function project3DRaw(pt3, unfoldBlend) {
+  let effectiveYaw = viewYaw;
+  let effectivePitch = viewPitch;
+  if (viewPreset === "iso") {
+    const topPull = unfoldBlend >= 0.999 ? 1 : Math.pow(unfoldBlend, 1.25);
+    effectiveYaw = lerp(viewYaw, 0, topPull);
+    effectivePitch = lerp(viewPitch, 0, topPull);
+  } else if (viewPreset === "top") {
+    effectiveYaw = 0;
+    effectivePitch = 0;
+  }
+
+  const cosY = Math.cos(effectiveYaw);
+  const sinY = Math.sin(effectiveYaw);
+  const cosP = Math.cos(effectivePitch);
+  const sinP = Math.sin(effectivePitch);
+
+  const rx = pt3.x * cosY - pt3.y * sinY;
+  const ry = pt3.x * sinY + pt3.y * cosY;
+  const rz = pt3.z || 0;
+
+  const sy = ry * cosP - rz * sinP;
+  const depth = ry * sinP + rz * cosP;
+
+  return {
+    x: rx,
+    y: sy,
+    depth: depth
+  };
+}
+
+function drawGrid(targetCtx) {
+  const cx = Math.round(mainW / 2);
+  const cy = Math.round(mainH / 2);
+  targetCtx.save();
+  targetCtx.strokeStyle = "#e2e8f0";
+  targetCtx.lineWidth = 1;
+  for (let x = cx % GRID; x <= mainW; x += GRID) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(x + 0.5, 0);
+    targetCtx.lineTo(x + 0.5, mainH);
+    targetCtx.stroke();
+  }
+  for (let y = cy % GRID; y <= mainH; y += GRID) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, y + 0.5);
+    targetCtx.lineTo(mainW, y + 0.5);
+    targetCtx.stroke();
+  }
+  targetCtx.restore();
+}
+
+function renderSolidIllustration() {
+  ictx.clearRect(0, 0, illustW, illustH);
+  ictx.fillStyle = "#f8fafc";
+  ictx.fillRect(0, 0, illustW, illustH);
+
+  const cx = illustW / 2;
+  const cy = illustH / 2 + 10;
+
+  ictx.save();
+  ictx.lineJoin = "round";
+  ictx.lineCap = "round";
+
+  const drawPoly = (pts, fill, dash = false) => {
+    ictx.beginPath();
+    pts.forEach((p, idx) => {
+      if (idx === 0) ictx.moveTo(p.x, p.y);
+      else ictx.lineTo(p.x, p.y);
+    });
+    ictx.closePath();
+    if (fill) {
+      ictx.fillStyle = fill;
+      ictx.fill();
+    }
+    ictx.strokeStyle = dash ? "#64748b" : "#0f172a";
+    ictx.lineWidth = dash ? 1.4 : 2.2;
+    ictx.setLineDash(dash ? [4, 4] : []);
+    ictx.stroke();
+    ictx.setLineDash([]);
+  };
+
+  if (currentKind === "cube" || currentKind === "cuboid") {
+    const wBox = currentKind === "cube" ? 60 : 82;
+    const hBox = currentKind === "cube" ? 60 : 48;
+    const dx = 28, dy = -20;
+    const fBL = { x: cx - wBox / 2 - 12, y: cy + hBox / 2 + 8 };
+    const fBR = { x: cx + wBox / 2 - 12, y: cy + hBox / 2 + 8 };
+    const fTR = { x: cx + wBox / 2 - 12, y: cy - hBox / 2 + 8 };
+    const fTL = { x: cx - wBox / 2 - 12, y: cy - hBox / 2 + 8 };
+    const bBL = { x: fBL.x + dx, y: fBL.y + dy };
+    const bBR = { x: fBR.x + dx, y: fBR.y + dy };
+    const bTR = { x: fTR.x + dx, y: fTR.y + dy };
+    const bTL = { x: fTL.x + dx, y: fTL.y + dy };
+
+    drawPoly([fTL, fTR, bTR, bTL], "rgba(147, 197, 253, 0.55)");
+    drawPoly([fBR, bBR, bTR, fTR], "rgba(96, 165, 250, 0.45)");
+    drawPoly([fBL, fBR, fTR, fTL], "rgba(191, 219, 254, 0.7)");
+    ictx.strokeStyle = "#64748b";
+    ictx.lineWidth = 1.3;
+    ictx.setLineDash([4, 4]);
+    ictx.beginPath();
+    ictx.moveTo(fBL.x, fBL.y);
+    ictx.lineTo(bBL.x, bBL.y);
+    ictx.lineTo(bBR.x, bBR.y);
+    ictx.moveTo(bBL.x, bBL.y);
+    ictx.lineTo(bTL.x, bTL.y);
+    ictx.stroke();
+    ictx.setLineDash([]);
+  } else if (currentKind === "triangular_prism") {
+    const f1 = { x: cx - 48, y: cy + 32 };
+    const f2 = { x: cx + 8, y: cy + 32 };
+    const f3 = { x: cx - 20, y: cy - 22 };
+    const dx = 42, dy = -22;
+    const b1 = { x: f1.x + dx, y: f1.y + dy };
+    const b2 = { x: f2.x + dx, y: f2.y + dy };
+    const b3 = { x: f3.x + dx, y: f3.y + dy };
+    drawPoly([f3, f2, b2, b3], "rgba(96, 165, 250, 0.45)");
+    drawPoly([f1, f2, f3], "rgba(191, 219, 254, 0.75)");
+    ictx.strokeStyle = "#64748b";
+    ictx.setLineDash([4, 4]);
+    ictx.beginPath();
+    ictx.moveTo(f1.x, f1.y);
+    ictx.lineTo(b1.x, b1.y);
+    ictx.lineTo(b2.x, b2.y);
+    ictx.moveTo(b1.x, b1.y);
+    ictx.lineTo(b3.x, b3.y);
+    ictx.stroke();
+    ictx.setLineDash([]);
+  } else if (currentKind === "pentagonal_prism" || currentKind === "hexagonal_prism") {
+    const n = currentKind === "pentagonal_prism" ? 5 : 6;
+    const rx = 42, ry = 14, hP = 56;
+    const topPts = [], botPts = [];
+    for (let i = 0; i < n; i++) {
+      const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+      topPts.push({ x: cx + Math.cos(ang) * rx, y: cy - hP / 2 + Math.sin(ang) * ry });
+      botPts.push({ x: cx + Math.cos(ang) * rx, y: cy + hP / 2 + Math.sin(ang) * ry });
+    }
+    for (let i = 0; i < n; i++) {
+      const next = (i + 1) % n;
+      const a1 = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const a2 = (Math.PI * 2 * next) / n - Math.PI / 2;
+      if (Math.sin(a1) >= -0.15 || Math.sin(a2) >= -0.15) {
+        drawPoly([topPts[i], topPts[next], botPts[next], botPts[i]], "rgba(147, 197, 253, 0.45)");
+      }
+    }
+    drawPoly(topPts, "rgba(191, 219, 254, 0.85)");
+  } else if (currentKind === "cylinder") {
+    const rx = 38, ry = 13, hC = 64;
+    ictx.fillStyle = "rgba(147, 197, 253, 0.45)";
+    ictx.strokeStyle = "#0f172a";
+    ictx.lineWidth = 2.2;
+    ictx.beginPath();
+    ictx.moveTo(cx - rx, cy - hC / 2);
+    ictx.lineTo(cx - rx, cy + hC / 2);
+    ictx.ellipse(cx, cy + hC / 2, rx, ry, 0, Math.PI, 0, true);
+    ictx.lineTo(cx + rx, cy - hC / 2);
+    ictx.closePath();
+    ictx.fill();
+    ictx.stroke();
+
+    ictx.strokeStyle = "#64748b";
+    ictx.lineWidth = 1.3;
+    ictx.setLineDash([4, 4]);
+    ictx.beginPath();
+    ictx.ellipse(cx, cy + hC / 2, rx, ry, 0, Math.PI, Math.PI * 2);
+    ictx.stroke();
+    ictx.setLineDash([]);
+
+    ictx.fillStyle = "rgba(191, 219, 254, 0.85)";
+    ictx.strokeStyle = "#0f172a";
+    ictx.lineWidth = 2.2;
+    ictx.beginPath();
+    ictx.ellipse(cx, cy - hC / 2, rx, ry, 0, 0, Math.PI * 2);
+    ictx.fill();
+    ictx.stroke();
+  } else if (currentKind === "tetrahedron") {
+    const apex = { x: cx, y: cy - 48 };
+    const bL = { x: cx - 46, y: cy + 32 };
+    const bR = { x: cx + 46, y: cy + 32 };
+    const bB = { x: cx, y: cy + 10 };
+    drawPoly([apex, bL, bB], "rgba(96, 165, 250, 0.35)");
+    drawPoly([apex, bB, bR], "rgba(147, 197, 253, 0.45)");
+    drawPoly([apex, bL, bR], "rgba(191, 219, 254, 0.75)");
+    ictx.strokeStyle = "#64748b";
+    ictx.setLineDash([4, 4]);
+    ictx.beginPath();
+    ictx.moveTo(bL.x, bL.y);
+    ictx.lineTo(bB.x, bB.y);
+    ictx.lineTo(bR.x, bR.y);
+    ictx.stroke();
+    ictx.setLineDash([]);
+  } else if (currentKind === "square_pyramid") {
+    const apex = { x: cx, y: cy - 52 };
+    const p1 = { x: cx - 44, y: cy + 32 };
+    const p2 = { x: cx + 22, y: cy + 40 };
+    const p3 = { x: cx + 48, y: cy + 16 };
+    const p4 = { x: cx - 18, y: cy + 8 };
+    drawPoly([apex, p4, p3], "rgba(96, 165, 250, 0.35)");
+    drawPoly([apex, p2, p3], "rgba(96, 165, 250, 0.5)");
+    drawPoly([apex, p1, p2], "rgba(191, 219, 254, 0.78)");
+    ictx.strokeStyle = "#64748b";
+    ictx.setLineDash([4, 4]);
+    ictx.beginPath();
+    ictx.moveTo(p1.x, p1.y);
+    ictx.lineTo(p4.x, p4.y);
+    ictx.lineTo(p3.x, p3.y);
+    ictx.stroke();
+    ictx.setLineDash([]);
+  } else if (currentKind === "cone") {
+    const apex = { x: cx, y: cy - 52 };
+    const rx = 42, ry = 13, by = cy + 32;
+    ictx.strokeStyle = "#64748b";
+    ictx.lineWidth = 1.3;
+    ictx.setLineDash([4, 4]);
+    ictx.beginPath();
+    ictx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI * 2);
+    ictx.stroke();
+    ictx.setLineDash([]);
+
+    ictx.fillStyle = "rgba(147, 197, 253, 0.55)";
+    ictx.strokeStyle = "#0f172a";
+    ictx.lineWidth = 2.2;
+    ictx.beginPath();
+    ictx.moveTo(apex.x, apex.y);
+    ictx.lineTo(cx - rx, by);
+    ictx.ellipse(cx, by, rx, ry, 0, Math.PI, 0, true);
+    ictx.closePath();
+    ictx.fill();
+    ictx.stroke();
+
+    ictx.strokeStyle = "#94a3b8";
+    ictx.lineWidth = 1.2;
+    ictx.setLineDash([3, 3]);
+    ictx.beginPath();
+    ictx.moveTo(apex.x, apex.y);
+    ictx.lineTo(cx, by);
+    ictx.stroke();
+    ictx.setLineDash([]);
+  }
+
+  ictx.restore();
+}
+
+function buildFaceItems() {
+  const a = Math.max(2, Math.min(8, Number(document.getElementById("dimA").value) || 5)) * GRID;
+  const b = Math.max(2, Math.min(8, Number(document.getElementById("dimB").value) || 4)) * GRID;
+  const c = Math.max(2, Math.min(8, Number(document.getElementById("dimC").value) || 5)) * GRID;
+
+  const cx = Math.round(mainW / 2);
+  const cy = Math.round(mainH / 2);
+  const rawFaces = [];
+
+  const faceKeys =
+    currentKind === "cube" || currentKind === "cuboid"
+      ? ["側面（手前）", "上面", "側面（奥）", "側面（左）", "側面（右）"]
+      : currentKind === "triangular_prism"
+        ? ["側面1", "側面3", "底面", "上面"]
+        : currentKind === "pentagonal_prism"
+          ? ["側面2", "側面3", "側面4", "側面5", "底面", "上面"]
+          : currentKind === "hexagonal_prism"
+            ? ["側面2", "側面3", "側面4", "側面5", "側面6", "底面", "上面"]
+            : currentKind === "cylinder"
+              ? ["側面", "底面", "上面"]
+              : currentKind === "tetrahedron"
+                ? ["側面（手前）", "側面（左）", "側面（右）"]
+                : currentKind === "square_pyramid"
+                  ? ["側面（上）", "側面（右）", "側面（下）", "側面（左）"]
+                  : ["側面", "底面"];
+  const planeBlend =
+    faceKeys.reduce((acc, k) => acc + getFaceOpen(k), 0) / (faceKeys.length || 1);
+
+  if (currentKind === "cube" || currentKind === "cuboid") {
+    const fw = a;
+    const fd = currentKind === "cube" ? a : b;
+    const fh = currentKind === "cube" ? a : c;
+    const hx = fw / 2;
+    const hy = fd / 2;
+
+    rawFaces.push({
+      id: "底面",
+      label: "底面",
+      isBase: true,
+      pts3: [
+        { x: -hx, y: -hy, z: 0 },
+        { x: hx, y: -hy, z: 0 },
+        { x: hx, y: hy, z: 0 },
+        { x: -hx, y: hy, z: 0 }
+      ]
+    });
+
+    const tFront = getFaceOpen("側面（手前）");
+    const axisFront = { x: 1, y: 0, z: 0 };
+    const origFront = { x: 0, y: hy, z: 0 };
+    const frontClosed3 = [
+      { x: -hx, y: hy, z: 0 },
+      { x: hx, y: hy, z: 0 },
+      { x: hx, y: hy, z: fh },
+      { x: -hx, y: hy, z: fh }
+    ];
+    const frontAngle = -(Math.PI / 2) * tFront;
+    const front3 = frontClosed3.map(p => rotatePointAroundAxis3D(p, origFront, axisFront, frontAngle));
+    rawFaces.push({
+      id: "側面（手前）",
+      label: "側面（手前）",
+      pts3: front3,
+      hinge3: [{ x: -hx, y: hy, z: 0 }, { x: hx, y: hy, z: 0 }]
+    });
+
+    const tTop = getFaceOpen("上面");
+    const origTop = { x: 0, y: hy, z: fh };
+    const topClosed3 = [
+      { x: -hx, y: hy, z: fh },
+      { x: hx, y: hy, z: fh },
+      { x: hx, y: -hy, z: fh },
+      { x: -hx, y: -hy, z: fh }
+    ];
+    const topAngle = -(Math.PI / 2) * tTop;
+    const topStep1 = topClosed3.map(p => rotatePointAroundAxis3D(p, origTop, axisFront, topAngle));
+    const top3 = topStep1.map(p => rotatePointAroundAxis3D(p, origFront, axisFront, frontAngle));
+    const topHinge3 = [
+      { x: -hx, y: hy, z: fh },
+      { x: hx, y: hy, z: fh }
+    ].map(p => rotatePointAroundAxis3D(p, origFront, axisFront, frontAngle));
+    rawFaces.push({
+      id: "上面",
+      label: "上面",
+      pts3: top3,
+      hinge3: topHinge3
+    });
+
+    const tBack = getFaceOpen("側面（奥）");
+    const origBack = { x: 0, y: -hy, z: 0 };
+    const backClosed3 = [
+      { x: -hx, y: -hy, z: fh },
+      { x: hx, y: -hy, z: fh },
+      { x: hx, y: -hy, z: 0 },
+      { x: -hx, y: -hy, z: 0 }
+    ];
+    const back3 = backClosed3.map(p => rotatePointAroundAxis3D(p, origBack, axisFront, (Math.PI / 2) * tBack));
+    rawFaces.push({
+      id: "側面（奥）",
+      label: "側面（奥）",
+      pts3: back3,
+      hinge3: [{ x: -hx, y: -hy, z: 0 }, { x: hx, y: -hy, z: 0 }]
+    });
+
+    const tLeft = getFaceOpen("側面（左）");
+    const axisSide = { x: 0, y: 1, z: 0 };
+    const origLeft = { x: -hx, y: 0, z: 0 };
+    const leftClosed3 = [
+      { x: -hx, y: -hy, z: fh },
+      { x: -hx, y: -hy, z: 0 },
+      { x: -hx, y: hy, z: 0 },
+      { x: -hx, y: hy, z: fh }
+    ];
+    const left3 = leftClosed3.map(p => rotatePointAroundAxis3D(p, origLeft, axisSide, -(Math.PI / 2) * tLeft));
+    rawFaces.push({
+      id: "側面（左）",
+      label: "側面（左）",
+      pts3: left3,
+      hinge3: [{ x: -hx, y: -hy, z: 0 }, { x: -hx, y: hy, z: 0 }]
+    });
+
+    const tRight = getFaceOpen("側面（右）");
+    const origRight = { x: hx, y: 0, z: 0 };
+    const rightClosed3 = [
+      { x: hx, y: -hy, z: 0 },
+      { x: hx, y: -hy, z: fh },
+      { x: hx, y: hy, z: fh },
+      { x: hx, y: hy, z: 0 }
+    ];
+    const right3 = rightClosed3.map(p => rotatePointAroundAxis3D(p, origRight, axisSide, (Math.PI / 2) * tRight));
+    rawFaces.push({
+      id: "側面（右）",
+      label: "側面（右）",
+      pts3: right3,
+      hinge3: [{ x: hx, y: -hy, z: 0 }, { x: hx, y: hy, z: 0 }]
+    });
+  } else if (currentKind === "triangular_prism") {
+    const sideW = a;
+    const hPrism = c;
+    const triH = sideW * Math.sin(Math.PI / 3);
+    const inRadius = triH / 3;
+    const circumRadius = (2 * triH) / 3;
+
+    const tMid = getFaceOpen("側面2");
+    const midClosed = [
+      { x: -hPrism / 2, y: -sideW / 2, z: inRadius },
+      { x: hPrism / 2, y: -sideW / 2, z: inRadius },
+      { x: hPrism / 2, y: sideW / 2, z: inRadius },
+      { x: -hPrism / 2, y: sideW / 2, z: inRadius }
+    ];
+    const midOpen = [
+      { x: -hPrism / 2, y: -sideW / 2, z: 0 },
+      { x: hPrism / 2, y: -sideW / 2, z: 0 },
+      { x: hPrism / 2, y: sideW / 2, z: 0 },
+      { x: -hPrism / 2, y: sideW / 2, z: 0 }
+    ];
+    rawFaces.push({
+      id: "側面2",
+      label: "側面2",
+      pts3: midClosed.map((p, idx) => lerpPt(p, midOpen[idx], tMid)),
+      isBase: true
+    });
+
+    const tS1 = getFaceOpen("側面1");
+    const s1Open = [
+      { x: -hPrism / 2, y: -sideW * 1.5, z: 0 },
+      { x: hPrism / 2, y: -sideW * 1.5, z: 0 },
+      { x: hPrism / 2, y: -sideW / 2, z: 0 },
+      { x: -hPrism / 2, y: -sideW / 2, z: 0 }
+    ];
+    const s1Closed = [
+      { x: -hPrism / 2, y: 0, z: -circumRadius },
+      { x: hPrism / 2, y: 0, z: -circumRadius },
+      { x: hPrism / 2, y: -sideW / 2, z: inRadius },
+      { x: -hPrism / 2, y: -sideW / 2, z: inRadius }
+    ];
+    rawFaces.push({
+      id: "側面1",
+      label: "側面1",
+      pts3: s1Closed.map((p, idx) => lerpPt(p, s1Open[idx], tS1)),
+      hinge3: [{ x: -hPrism / 2, y: -sideW / 2, z: 0 }, { x: hPrism / 2, y: -sideW / 2, z: 0 }]
+    });
+
+    const tS3 = getFaceOpen("側面3");
+    const s3Open = [
+      { x: -hPrism / 2, y: sideW / 2, z: 0 },
+      { x: hPrism / 2, y: sideW / 2, z: 0 },
+      { x: hPrism / 2, y: sideW * 1.5, z: 0 },
+      { x: -hPrism / 2, y: sideW * 1.5, z: 0 }
+    ];
+    const s3Closed = [
+      { x: -hPrism / 2, y: sideW / 2, z: inRadius },
+      { x: hPrism / 2, y: sideW / 2, z: inRadius },
+      { x: hPrism / 2, y: 0, z: -circumRadius },
+      { x: -hPrism / 2, y: 0, z: -circumRadius }
+    ];
+    rawFaces.push({
+      id: "側面3",
+      label: "側面3",
+      pts3: s3Closed.map((p, idx) => lerpPt(p, s3Open[idx], tS3)),
+      hinge3: [{ x: -hPrism / 2, y: sideW / 2, z: 0 }, { x: hPrism / 2, y: sideW / 2, z: 0 }]
+    });
+
+    const tBot = getFaceOpen("底面");
+    const botClosed = [
+      { x: -hPrism / 2, y: -sideW / 2, z: inRadius },
+      { x: -hPrism / 2, y: sideW / 2, z: inRadius },
+      { x: -hPrism / 2, y: 0, z: -circumRadius }
+    ];
+    const botOpen = [
+      { x: -hPrism / 2, y: -sideW * 1.5, z: 0 },
+      { x: -hPrism / 2, y: -sideW / 2, z: 0 },
+      { x: -hPrism / 2 - triH, y: -sideW, z: 0 }
+    ];
+    rawFaces.push({
+      id: "底面",
+      label: "底面",
+      pts3: botClosed.map((p, idx) => lerpPt(p, botOpen[idx], tBot))
+    });
+
+    const tTop = getFaceOpen("上面");
+    const topClosed = [
+      { x: hPrism / 2, y: -sideW / 2, z: inRadius },
+      { x: hPrism / 2, y: sideW / 2, z: inRadius },
+      { x: hPrism / 2, y: 0, z: -circumRadius }
+    ];
+    const topOpen = [
+      { x: hPrism / 2, y: sideW / 2, z: 0 },
+      { x: hPrism / 2, y: sideW * 1.5, z: 0 },
+      { x: hPrism / 2 + triH, y: sideW, z: 0 }
+    ];
+    rawFaces.push({
+      id: "上面",
+      label: "上面",
+      pts3: topClosed.map((p, idx) => lerpPt(p, topOpen[idx], tTop))
+    });
+  } else if (currentKind === "pentagonal_prism" || currentKind === "hexagonal_prism") {
+    const n = currentKind === "pentagonal_prism" ? 5 : 6;
+    const sw = Math.max(30, Math.min(44, Math.round(a * 0.78)));
+    const hPrism = c;
+    const circumR = sw / (2 * Math.sin(Math.PI / n));
+    const apothem = circumR * Math.cos(Math.PI / n);
+    const totalW = sw * n;
+    const startX = -totalW / 2;
+
+    const closedBotRing = [];
+    const closedTopRing = [];
+    for (let i = 0; i < n; i++) {
+      const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const vx = Math.cos(ang) * circumR;
+      const vy = Math.sin(ang) * circumR;
+      closedBotRing.push({ x: vx, y: vy, z: 0 });
+      closedTopRing.push({ x: vx, y: vy, z: hPrism });
+    }
+
+    const baseSideClosed = [
+      closedBotRing[0],
+      closedBotRing[1],
+      closedTopRing[1],
+      closedTopRing[0]
+    ];
+    const baseSideOpen = [
+      { x: startX, y: -hPrism / 2, z: 0 },
+      { x: startX + sw, y: -hPrism / 2, z: 0 },
+      { x: startX + sw, y: hPrism / 2, z: 0 },
+      { x: startX, y: hPrism / 2, z: 0 }
+    ];
+    const tS1 = getFaceOpen("側面1");
+    rawFaces.push({
+      id: "側面1",
+      label: "1",
+      pts3: baseSideClosed.map((p, idx) => lerpPt(p, baseSideOpen[idx], tS1)),
+      isBase: true
+    });
+
+    for (let i = 1; i < n; i++) {
+      const next = (i + 1) % n;
+      const id = `側面${i + 1}`;
+      const tFace = getFaceOpen(id);
+      const closedSide = [
+        closedBotRing[i],
+        closedBotRing[next],
+        closedTopRing[next],
+        closedTopRing[i]
+      ];
+      const openSide = [
+        { x: startX + i * sw, y: -hPrism / 2, z: 0 },
+        { x: startX + (i + 1) * sw, y: -hPrism / 2, z: 0 },
+        { x: startX + (i + 1) * sw, y: hPrism / 2, z: 0 },
+        { x: startX + i * sw, y: hPrism / 2, z: 0 }
+      ];
+      rawFaces.push({
+        id,
+        label: `${i + 1}`,
+        pts3: closedSide.map((p, idx) => lerpPt(p, openSide[idx], tFace)),
+        hinge3: [
+          { x: startX + i * sw, y: -hPrism / 2, z: 0 },
+          { x: startX + i * sw, y: hPrism / 2, z: 0 }
+        ]
+      });
+    }
+
+    const tBot = getFaceOpen("底面");
+    const openBotCenter = { x: startX + sw / 2, y: -hPrism / 2 - apothem, z: 0 };
+    const openBotPoly = [];
+    for (let k = 0; k < n; k++) {
+      const ang = Math.PI / 2 - Math.PI / n - (Math.PI * 2 * k) / n;
+      openBotPoly.push({
+        x: openBotCenter.x + Math.cos(ang) * circumR,
+        y: openBotCenter.y + Math.sin(ang) * circumR,
+        z: 0
+      });
+    }
+    rawFaces.push({
+      id: "底面",
+      label: "底面",
+      pts3: closedBotRing.map((p, idx) => lerpPt(p, openBotPoly[idx], tBot))
+    });
+
+    const tTop = getFaceOpen("上面");
+    const openTopCenter = { x: startX + sw / 2, y: hPrism / 2 + apothem, z: 0 };
+    const openTopPoly = [];
+    for (let k = 0; k < n; k++) {
+      const ang = -Math.PI / 2 + Math.PI / n + (Math.PI * 2 * k) / n;
+      openTopPoly.push({
+        x: openTopCenter.x + Math.cos(ang) * circumR,
+        y: openTopCenter.y + Math.sin(ang) * circumR,
+        z: 0
+      });
+    }
+    rawFaces.push({
+      id: "上面",
+      label: "上面",
+      pts3: closedTopRing.map((p, idx) => lerpPt(p, openTopPoly[idx], tTop))
+    });
+  } else if (currentKind === "cylinder") {
+    const r = Math.max(36, Math.min(64, a * 0.72));
+    const circ = Math.round(2 * Math.PI * r);
+    const hCyl = c;
+    const tSide = getFaceOpen("側面");
+
+    const segs = 32;
+    const sidePts3 = [];
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const theta = (u - 0.5) * Math.PI * 2;
+      const xRect = (u - 0.5) * circ;
+      const cylBot = { x: Math.cos(theta) * r, y: Math.sin(theta) * r, z: 0 };
+      const rectBot = { x: xRect, y: -hCyl / 2, z: 0 };
+      sidePts3.push(lerpPt(cylBot, rectBot, tSide));
+    }
+    for (let i = segs; i >= 0; i--) {
+      const u = i / segs;
+      const theta = (u - 0.5) * Math.PI * 2;
+      const xRect = (u - 0.5) * circ;
+      const cylTop = { x: Math.cos(theta) * r, y: Math.sin(theta) * r, z: hCyl };
+      const rectTop = { x: xRect, y: hCyl / 2, z: 0 };
+      sidePts3.push(lerpPt(cylTop, rectTop, tSide));
+    }
+
+    rawFaces.push({
+      id: "側面",
+      label: "側面（長方形）",
+      pts3: sidePts3,
+      hinge3: [
+        { x: -circ / 2, y: -hCyl / 2, z: 0 },
+        { x: circ / 2, y: -hCyl / 2, z: 0 }
+      ]
+    });
+
+    const circleSegs = 40;
+    const tBot = getFaceOpen("底面");
+    const botOpenCenter = { x: -circ / 2 + r + 8, y: -hCyl / 2 - r - 6, z: 0 };
+    const botPts3 = [];
+    for (let i = 0; i < circleSegs; i++) {
+      const ang = (Math.PI * 2 * i) / circleSegs;
+      const closedPt = { x: Math.cos(ang) * r, y: Math.sin(ang) * r, z: 0 };
+      const openPt = { x: botOpenCenter.x + Math.cos(ang) * r, y: botOpenCenter.y + Math.sin(ang) * r, z: 0 };
+      botPts3.push(lerpPt(closedPt, openPt, tBot));
+    }
+    rawFaces.push({
+      id: "底面",
+      label: "底面",
+      pts3: botPts3,
+      isBase: true,
+      hinge3: [
+        { x: botOpenCenter.x - r * 0.7, y: -hCyl / 2, z: 0 },
+        { x: botOpenCenter.x + r * 0.7, y: -hCyl / 2, z: 0 }
+      ]
+    });
+
+    const tTop = getFaceOpen("上面");
+    const topOpenCenter = { x: circ / 2 - r - 8, y: hCyl / 2 + r + 6, z: 0 };
+    const topPts3 = [];
+    for (let i = 0; i < circleSegs; i++) {
+      const ang = (Math.PI * 2 * i) / circleSegs;
+      const closedPt = { x: Math.cos(ang) * r, y: Math.sin(ang) * r, z: hCyl };
+      const openPt = { x: topOpenCenter.x + Math.cos(ang) * r, y: topOpenCenter.y + Math.sin(ang) * r, z: 0 };
+      topPts3.push(lerpPt(closedPt, openPt, tTop));
+    }
+    rawFaces.push({
+      id: "上面",
+      label: "上面",
+      pts3: topPts3,
+      hinge3: [
+        { x: topOpenCenter.x - r * 0.7, y: hCyl / 2, z: 0 },
+        { x: topOpenCenter.x + r * 0.7, y: hCyl / 2, z: 0 }
+      ]
+    });
+  } else if (currentKind === "tetrahedron") {
+    const s = a * 1.18;
+    const th = Math.round(s * Math.sin(Math.PI / 3));
+
+    const vA = { x: -s / 2, y: th / 3, z: 0 };
+    const vB = { x: s / 2, y: th / 3, z: 0 };
+    const vC = { x: 0, y: -(2 * th) / 3, z: 0 };
+    rawFaces.push({ id: "底面", label: "底面", pts3: [vA, vB, vC], isBase: true });
+
+    const hTet = Math.sqrt(Math.max(1, s * s - (th * th) / 3));
+    const apexClosed = { x: 0, y: 0, z: hTet };
+
+    const tFront = getFaceOpen("側面（手前）");
+    const frontOpenApex = { x: 0, y: th / 3 + th, z: 0 };
+    rawFaces.push({
+      id: "側面（手前）",
+      label: "側面",
+      pts3: [vA, vB, lerpPt(apexClosed, frontOpenApex, tFront)],
+      hinge3: [vA, vB]
+    });
+
+    const tLeft = getFaceOpen("側面（左）");
+    const leftOpenApex = { x: -s, y: -(2 * th) / 3, z: 0 };
+    rawFaces.push({
+      id: "側面（左）",
+      label: "側面",
+      pts3: [vC, vA, lerpPt(apexClosed, leftOpenApex, tLeft)],
+      hinge3: [vC, vA]
+    });
+
+    const tRight = getFaceOpen("側面（右）");
+    const rightOpenApex = { x: s, y: -(2 * th) / 3, z: 0 };
+    rawFaces.push({
+      id: "側面（右）",
+      label: "側面",
+      pts3: [vB, vC, lerpPt(apexClosed, rightOpenApex, tRight)],
+      hinge3: [vB, vC]
+    });
+  } else if (currentKind === "square_pyramid") {
+    const s = a;
+    const slant = c * 1.08;
+    const hs = s / 2;
+
+    const pTL = { x: -hs, y: -hs, z: 0 };
+    const pTR = { x: hs, y: -hs, z: 0 };
+    const pBR = { x: hs, y: hs, z: 0 };
+    const pBL = { x: -hs, y: hs, z: 0 };
+    rawFaces.push({ id: "底面", label: "底面", pts3: [pTL, pTR, pBR, pBL], isBase: true });
+
+    const pyrH = Math.sqrt(Math.max(1, slant * slant - hs * hs));
+    const apexClosed = { x: 0, y: 0, z: pyrH };
+
+    const sides = [
+      { id: "側面（上）", e1: pTL, e2: pTR, openApex: { x: 0, y: -hs - slant, z: 0 } },
+      { id: "側面（右）", e1: pTR, e2: pBR, openApex: { x: hs + slant, y: 0, z: 0 } },
+      { id: "側面（下）", e1: pBR, e2: pBL, openApex: { x: 0, y: hs + slant, z: 0 } },
+      { id: "側面（左）", e1: pBL, e2: pTL, openApex: { x: -hs - slant, y: 0, z: 0 } }
+    ];
+
+    sides.forEach(item => {
+      const t = getFaceOpen(item.id);
+      rawFaces.push({
+        id: item.id,
+        label: "側面",
+        pts3: [item.e1, item.e2, lerpPt(apexClosed, item.openApex, t)],
+        hinge3: [item.e1, item.e2]
+      });
+    });
+  } else if (currentKind === "cone") {
+    const r = Math.max(36, Math.min(64, a * 0.72));
+    const R = Math.max(r + 56, Math.min(160, c * 1.25));
+    const hCone = Math.sqrt(Math.max(1, R * R - r * r));
+    const tSide = getFaceOpen("側面");
+
+    const halfAngle = Math.min(Math.PI * 0.85, (2 * Math.PI * r) / R);
+    const openCenter = { x: 0, y: -R * 0.25, z: 0 };
+    const closedApex = { x: 0, y: 0, z: hCone };
+    const apexPt = lerpPt(closedApex, openCenter, tSide);
+
+    const sectorPts3 = [];
+    const steps = 36;
+    sectorPts3.push(apexPt);
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const phiClosed = (u - 0.5) * Math.PI * 2;
+      const phiOpen = -Math.PI / 2 + (u - 0.5) * 2 * halfAngle;
+
+      const closedRim = {
+        x: Math.cos(phiClosed) * r,
+        y: Math.sin(phiClosed) * r,
+        z: 0
+      };
+      const openRim = {
+        x: openCenter.x + Math.cos(phiOpen) * R,
+        y: openCenter.y + Math.sin(phiOpen) * R,
+        z: 0
+      };
+      sectorPts3.push(lerpPt(closedRim, openRim, tSide));
+    }
+
+    rawFaces.push({
+      id: "側面",
+      label: "側面（おうぎ形）",
+      pts3: sectorPts3,
+      hinge3: [
+        { x: openCenter.x - R * 0.5, y: openCenter.y + R * 0.5, z: 0 },
+        { x: openCenter.x + R * 0.5, y: openCenter.y + R * 0.5, z: 0 }
+      ]
+    });
+
+    const circleSegs = 40;
+    const tBot = getFaceOpen("底面");
+    const botCenter3 = {
+      x: 0,
+      y: lerp(0, openCenter.y + R * 0.45 + r + 8, tBot),
+      z: 0
+    };
+    const botPts3 = [];
+    for (let i = 0; i < circleSegs; i++) {
+      const ang = (Math.PI * 2 * i) / circleSegs;
+      botPts3.push({
+        x: botCenter3.x + Math.cos(ang) * r,
+        y: botCenter3.y + Math.sin(ang) * r,
+        z: 0
+      });
+    }
+    rawFaces.push({
+      id: "底面",
+      label: "底面",
+      pts3: botPts3,
+      isBase: true,
+      hinge3: [
+        { x: -r * 0.7, y: botCenter3.y - r * 0.6, z: 0 },
+        { x: r * 0.7, y: botCenter3.y - r * 0.6, z: 0 }
+      ]
+    });
+  }
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const projectedList = rawFaces.map(rf => {
+    const projPts = rf.pts3.map(p => project3DRaw(p, planeBlend));
+    projPts.forEach(pp => {
+      if (pp.x < minX) minX = pp.x;
+      if (pp.x > maxX) maxX = pp.x;
+      if (pp.y < minY) minY = pp.y;
+      if (pp.y > maxY) maxY = pp.y;
+    });
+    const projHinge = rf.hinge3 ? rf.hinge3.map(p => project3DRaw(p, planeBlend)) : null;
+    const avgDepth = projPts.reduce((acc, p) => acc + p.depth, 0) / (projPts.length || 1);
+    return {
+      ...rf,
+      projPts,
+      projHinge,
+      avgDepth
+    };
+  });
+
+  const spanX = Math.max(40, maxX - minX);
+  const spanY = Math.max(40, maxY - minY);
+  const pad = 44;
+  const availW = Math.max(120, mainW - pad * 2);
+  const availH = Math.max(120, mainH - pad * 2);
+  const fitScale = Math.min(1.45, Math.min(availW / spanX, availH / spanY));
+  const midX = (minX + maxX) / 2;
+  const midY = (minY + maxY) / 2;
+
+  projectedList.sort((aItem, bItem) => aItem.avgDepth - bItem.avgDepth);
+
+  return projectedList.map(item => {
+    const pts = item.projPts.map(p => ({
+      x: cx + (p.x - midX) * fitScale,
+      y: cy + (p.y - midY) * fitScale
+    }));
+    const hinge = item.projHinge
+      ? {
+          x1: cx + (item.projHinge[0].x - midX) * fitScale,
+          y1: cy + (item.projHinge[0].y - midY) * fitScale,
+          x2: cx + (item.projHinge[1].x - midX) * fitScale,
+          y2: cy + (item.projHinge[1].y - midY) * fitScale
+        }
+      : null;
+
+    return {
+      id: item.id,
+      label: item.label,
+      isBase: Boolean(item.isBase),
+      pts,
+      hinge
+    };
+  });
+}
+
+function renderMainTo(targetCtx) {
+  targetCtx.clearRect(0, 0, mainW, mainH);
+  targetCtx.fillStyle = "#ffffff";
+  targetCtx.fillRect(0, 0, mainW, mainH);
+  drawGrid(targetCtx);
+
+  const showLabels = document.getElementById("showLabels").checked;
+  const showFoldGuides = document.getElementById("showFoldGuides").checked;
+  const faces = buildFaceItems();
+  renderedFaceHitboxes = [];
+
+  if (currentKind === "cylinder" && masterUnfold < 0.08 && Object.keys(faceOverrides).length === 0) {
+    const botFace = faces.find(f => f.id === "底面");
+    const topFace = faces.find(f => f.id === "上面");
+    const sideFace = faces.find(f => f.id === "側面");
+    if (botFace && topFace && sideFace && botFace.pts.length > 2 && topFace.pts.length > 2) {
+      const bMinX = Math.min(...botFace.pts.map(p => p.x));
+      const bMaxX = Math.max(...botFace.pts.map(p => p.x));
+      const bMinY = Math.min(...botFace.pts.map(p => p.y));
+      const bMaxY = Math.max(...botFace.pts.map(p => p.y));
+      const bCx = (bMinX + bMaxX) / 2;
+      const bCy = (bMinY + bMaxY) / 2;
+      const rx = Math.max(18, (bMaxX - bMinX) / 2);
+      const ry = Math.max(8, (bMaxY - bMinY) / 2);
+
+      const tMinX = Math.min(...topFace.pts.map(p => p.x));
+      const tMaxX = Math.max(...topFace.pts.map(p => p.x));
+      const tMinY = Math.min(...topFace.pts.map(p => p.y));
+      const tMaxY = Math.max(...topFace.pts.map(p => p.y));
+      const tCx = (tMinX + tMaxX) / 2;
+      const tCy = (tMinY + tMaxY) / 2;
+      const trx = Math.max(18, (tMaxX - tMinX) / 2);
+      const tryy = Math.max(8, (tMaxY - tMinY) / 2);
+
+      targetCtx.save();
+      targetCtx.lineJoin = "round";
+
+      targetCtx.fillStyle = "rgba(14, 165, 233, 0.14)";
+      targetCtx.strokeStyle = "#0f172a";
+      targetCtx.lineWidth = 2.4;
+      targetCtx.beginPath();
+      targetCtx.moveTo(tCx - trx, tCy);
+      targetCtx.lineTo(bCx - rx, bCy);
+      targetCtx.ellipse(bCx, bCy, rx, ry, 0, Math.PI, 0, true);
+      targetCtx.lineTo(tCx + trx, tCy);
+      targetCtx.ellipse(tCx, tCy, trx, tryy, 0, 0, Math.PI, true);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.strokeStyle = "#64748b";
+      targetCtx.lineWidth = 1.6;
+      targetCtx.setLineDash([5, 4]);
+      targetCtx.beginPath();
+      targetCtx.ellipse(bCx, bCy, rx, ry, 0, Math.PI, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+
+      targetCtx.fillStyle = "rgba(37, 99, 235, 0.20)";
+      targetCtx.strokeStyle = "#0f172a";
+      targetCtx.lineWidth = 2.4;
+      targetCtx.beginPath();
+      targetCtx.ellipse(tCx, tCy, trx, tryy, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      if (showLabels) {
+        targetCtx.fillStyle = "#0f172a";
+        targetCtx.font = "bold 13px \"Hiragino Kaku Gothic ProN\", \"Meiryo\", sans-serif";
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText("上面", tCx, tCy);
+        targetCtx.fillText("側面", (bCx + tCx) / 2, (bCy + tCy) / 2 + ry * 0.4);
+        targetCtx.fillText("底面", bCx, bCy + ry * 0.45);
+      }
+      targetCtx.restore();
+      return;
+    }
+  }
+
+  if (currentKind === "cone" && masterUnfold < 0.08 && Object.keys(faceOverrides).length === 0) {
+    const botFace = faces.find(f => f.id === "底面");
+    const sideFace = faces.find(f => f.id === "側面");
+    if (botFace && sideFace && botFace.pts.length > 2 && sideFace.pts.length > 2) {
+      const bMinX = Math.min(...botFace.pts.map(p => p.x));
+      const bMaxX = Math.max(...botFace.pts.map(p => p.x));
+      const bMinY = Math.min(...botFace.pts.map(p => p.y));
+      const bMaxY = Math.max(...botFace.pts.map(p => p.y));
+      const bCx = (bMinX + bMaxX) / 2;
+      const bCy = (bMinY + bMaxY) / 2;
+      const rx = Math.max(20, (bMaxX - bMinX) / 2);
+      const ry = Math.max(8, (bMaxY - bMinY) / 2);
+
+      const sMinY = Math.min(...sideFace.pts.map(p => p.y));
+      const apexY = Math.min(sMinY, bCy - rx * 1.45);
+      const apexX = bCx;
+
+      targetCtx.save();
+      targetCtx.lineJoin = "round";
+
+      targetCtx.strokeStyle = "#64748b";
+      targetCtx.lineWidth = 1.6;
+      targetCtx.setLineDash([5, 4]);
+      targetCtx.beginPath();
+      targetCtx.ellipse(bCx, bCy, rx, ry, 0, Math.PI, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+
+      targetCtx.fillStyle = "rgba(37, 99, 235, 0.16)";
+      targetCtx.strokeStyle = "#0f172a";
+      targetCtx.lineWidth = 2.4;
+      targetCtx.beginPath();
+      targetCtx.moveTo(apexX, apexY);
+      targetCtx.lineTo(bCx - rx, bCy);
+      targetCtx.ellipse(bCx, bCy, rx, ry, 0, Math.PI, 0, true);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.strokeStyle = "#94a3b8";
+      targetCtx.lineWidth = 1.3;
+      targetCtx.setLineDash([3, 3]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(apexX, apexY);
+      targetCtx.lineTo(bCx, bCy);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+
+      if (showLabels) {
+        targetCtx.fillStyle = "#0f172a";
+        targetCtx.font = "bold 13px \"Hiragino Kaku Gothic ProN\", \"Meiryo\", sans-serif";
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText("頂点", apexX, apexY - 12);
+        targetCtx.fillText("側面", bCx + rx * 0.42, (apexY + bCy) / 2);
+        targetCtx.fillText("底面", bCx, bCy + ry * 0.45);
+      }
+      targetCtx.restore();
+      return;
+    }
+  }
+
+  faces.forEach((face, idx) => {
+    if (!face.pts || face.pts.length < 3) return;
+    const isSelected = selectedFaceId === face.id;
+
+    targetCtx.save();
+    targetCtx.lineJoin = "round";
+    targetCtx.lineCap = "round";
+
+    targetCtx.beginPath();
+    face.pts.forEach((p, pIdx) => {
+      if (pIdx === 0) targetCtx.moveTo(p.x, p.y);
+      else targetCtx.lineTo(p.x, p.y);
+    });
+    targetCtx.closePath();
+
+    if (isSelected) {
+      targetCtx.fillStyle = "rgba(245, 158, 11, 0.28)";
+    } else if (face.isBase) {
+      targetCtx.fillStyle = "rgba(16, 185, 129, 0.16)";
+    } else {
+      targetCtx.fillStyle = "rgba(37, 99, 235, 0.13)";
+    }
+    targetCtx.fill();
+
+    targetCtx.strokeStyle = isSelected ? "#d97706" : "#0f172a";
+    targetCtx.lineWidth = isSelected ? 3.2 : 2.3;
+    targetCtx.stroke();
+
+    if (showFoldGuides && face.hinge) {
+      targetCtx.strokeStyle = "#dc2626";
+      targetCtx.lineWidth = 2;
+      targetCtx.setLineDash([6, 4]);
+      targetCtx.beginPath();
+      targetCtx.moveTo(face.hinge.x1, face.hinge.y1);
+      targetCtx.lineTo(face.hinge.x2, face.hinge.y2);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+    }
+
+    if (showLabels && face.label) {
+      const mx = face.pts.reduce((s, p) => s + p.x, 0) / face.pts.length;
+      const my = face.pts.reduce((s, p) => s + p.y, 0) / face.pts.length;
+      targetCtx.fillStyle = "#0f172a";
+      targetCtx.font = "bold 12px \"Hiragino Kaku Gothic ProN\", \"Meiryo\", sans-serif";
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillText(face.label, mx, my);
+    }
+
+    targetCtx.restore();
+
+    renderedFaceHitboxes.push({
+      id: face.id,
+      pts: face.pts,
+      order: idx
+    });
+  });
+}
+
+function renderDrawingsTo(targetCtx) {
+  drawings.forEach(st => {
+    if (st.tool !== "pen" || !st.points || st.points.length === 0) return;
+    targetCtx.save();
+    targetCtx.lineCap = "round";
+    targetCtx.lineJoin = "round";
+    targetCtx.strokeStyle = st.color;
+    targetCtx.lineWidth = st.size;
+    targetCtx.beginPath();
+    st.points.forEach((p, idx) => {
+      if (idx === 0) targetCtx.moveTo(p.x, p.y);
+      else targetCtx.lineTo(p.x, p.y);
+    });
+    if (st.points.length === 1) {
+      targetCtx.lineTo(st.points[0].x + 0.1, st.points[0].y + 0.1);
+    }
+    targetCtx.stroke();
+    targetCtx.restore();
+  });
+}
+
+function renderAll() {
+  renderSolidIllustration();
+  renderMainTo(mctx);
+  renderDrawingsTo(mctx);
+  updateSelectedFaceLabel();
+}
+
+function pointInPoly(pt, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i].x, yi = poly[i].y;
+    const xj = poly[j].x, yj = poly[j].y;
+    const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+      (pt.x < ((xj - xi) * (pt.y - yi)) / ((yj - yi) || 1e-6) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function hitTestFace(pt) {
+  for (let i = renderedFaceHitboxes.length - 1; i >= 0; i--) {
+    const f = renderedFaceHitboxes[i];
+    if (f.pts && f.pts.length >= 3 && pointInPoly(pt, f.pts)) {
+      return f;
+    }
+  }
+  return null;
+}
+
+function getMainPointerPos(e) {
+  const rect = mainCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+mainCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+mainCanvas.addEventListener("pointerdown", (e) => {
+  const pt = getMainPointerPos(e);
+
+  if (drawTool === "pen") {
+    mainCanvas.setPointerCapture(e.pointerId);
+    updatePenSettings();
+    currentStroke = {
+      tool: "pen",
+      color: penColor,
+      size: penSize,
+      points: [pt]
+    };
+    drawings.push(currentStroke);
+    renderAll();
+    return;
+  }
+
+  if (drawTool === "eraser") {
+    mainCanvas.setPointerCapture(e.pointerId);
+    updatePenSettings();
+    currentStroke = { tool: "eraser_active" };
+    erasePenAtPoint(pt);
+    renderAll();
+    return;
+  }
+
+  stopUnfoldAnimation();
+  mainCanvas.setPointerCapture(e.pointerId);
+  activeTouches.set(e.pointerId, pt);
+
+  if (activeTouches.size >= 2) {
+    const pts = Array.from(activeTouches.values());
+    pinchLastCenter = {
+      x: (pts[0].x + pts[1].x) / 2,
+      y: (pts[0].y + pts[1].y) / 2
+    };
+    dragState = {
+      mode: "orbit",
+      startX: pinchLastCenter.x,
+      startY: pinchLastCenter.y,
+      startYaw: viewYaw,
+      startPitch: viewPitch,
+      moved: true
+    };
+    mainCanvas.classList.add("dragging");
+    return;
+  }
+
+  const isOrbitGesture =
+    pointerActionMode === "orbit" ||
+    e.button === 2 ||
+    e.button === 1 ||
+    e.shiftKey;
+
+  const hit = hitTestFace(pt);
+  dragState = {
+    mode: isOrbitGesture ? "orbit" : "unfold",
+    startX: pt.x,
+    startY: pt.y,
+    lastX: pt.x,
+    lastY: pt.y,
+    startUnfold: masterUnfold,
+    startFaceOpen: hit ? getFaceOpen(hit.id) : masterUnfold,
+    startYaw: viewYaw,
+    startPitch: viewPitch,
+    hitFaceId: hit ? hit.id : null,
+    moved: false
+  };
+  mainCanvas.classList.add("dragging");
+});
+
+mainCanvas.addEventListener("pointermove", (e) => {
+  const pt = getMainPointerPos(e);
+
+  if (currentStroke && drawTool === "pen") {
+    currentStroke.points.push(pt);
+    renderAll();
+    return;
+  }
+
+  if (currentStroke && drawTool === "eraser") {
+    erasePenAtPoint(pt);
+    renderAll();
+    return;
+  }
+
+  if (activeTouches.has(e.pointerId)) {
+    activeTouches.set(e.pointerId, pt);
+  }
+  if (!dragState) return;
+
+  if (activeTouches.size >= 2 && pinchLastCenter) {
+    const pts = Array.from(activeTouches.values());
+    const cx = (pts[0].x + pts[1].x) / 2;
+    const cy = (pts[0].y + pts[1].y) / 2;
+    viewYaw += (cx - pinchLastCenter.x) * 0.009;
+    viewPitch = Math.max(0.02, Math.min(1.45, viewPitch + (cy - pinchLastCenter.y) * 0.009));
+    pinchLastCenter = { x: cx, y: cy };
+    renderAll();
+    return;
+  }
+
+  const totalDx = pt.x - dragState.startX;
+  const totalDy = pt.y - dragState.startY;
+  if (!dragState.moved && Math.hypot(totalDx, totalDy) > 2) {
+    dragState.moved = true;
+  }
+  if (!dragState.moved) return;
+
+  const stepDx = pt.x - dragState.lastX;
+  const stepDy = pt.y - dragState.lastY;
+  dragState.lastX = pt.x;
+  dragState.lastY = pt.y;
+
+  if (dragState.mode === "orbit") {
+    viewYaw += stepDx * 0.009;
+    viewPitch = Math.max(0.02, Math.min(1.45, viewPitch + stepDy * 0.009));
+    renderAll();
+  } else {
+    stopUnfoldAnimation();
+    faceOverrides = {};
+    const stepDelta = (stepDy + stepDx) / 130;
+    const nextUnfold = Math.max(0, Math.min(1, masterUnfold + stepDelta));
+    masterUnfold = nextUnfold;
+    syncMasterSliderUI();
+    renderAll();
+  }
+});
+
+function finishPointer(e) {
+  if (currentStroke) {
+    currentStroke = null;
+    if (mainCanvas.hasPointerCapture && mainCanvas.hasPointerCapture(e.pointerId)) {
+      mainCanvas.releasePointerCapture(e.pointerId);
+    }
+    renderAll();
+    return;
+  }
+
+  activeTouches.delete(e.pointerId);
+  if (activeTouches.size < 2) {
+    pinchLastCenter = null;
+  }
+  if (!dragState) return;
+
+  const wasTap = !dragState.moved;
+  const tappedFaceId = dragState.hitFaceId;
+  dragState = null;
+  mainCanvas.classList.remove("dragging");
+
+  if (wasTap) {
+    if (tappedFaceId) {
+      selectedFaceId = tappedFaceId;
+      const nextTarget = getFaceOpen(tappedFaceId) >= 0.5 ? 0 : 1;
+      animateSingleFaceTo(tappedFaceId, nextTarget);
+    } else {
+      selectedFaceId = null;
+      animateUnfoldTo(masterUnfold >= 0.5 ? 0 : 1);
+    }
+  }
+}
+
+mainCanvas.addEventListener("pointerup", finishPointer);
+mainCanvas.addEventListener("pointercancel", finishPointer);
+
+function saveCanvasPng() {
+  try {
+    const out = document.createElement("canvas");
+    out.width = mainW * 2;
+    out.height = mainH * 2;
+    const octx = out.getContext("2d");
+    octx.setTransform(2, 0, 0, 2, 0, 0);
+    renderMainTo(octx);
+    renderDrawingsTo(octx);
+
+    const link = document.createElement("a");
+    link.download = `tenkaizu_${currentKind}.png`;
+    link.href = out.toDataURL("image/png");
+    link.click();
+  } catch (err) {
+    showMessage("画像の保存中にエラーが発生しました: " + err.message);
+  }
+}
+
+function printApp() {
+  window.print();
+}
+
+window.addEventListener("load", () => {
+  resizeCanvases();
+  selectShape("cube", false);
+  syncMasterSliderUI();
+  setDrawTool("none");
+});
+</script>
+</body>
+</html>
